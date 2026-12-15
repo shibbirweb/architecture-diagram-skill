@@ -1,0 +1,28 @@
+# architecture-diagram-skill
+
+> An Agent Skill for any AI coding agent that draws architecture and outcome diagrams in the cloud diagram style: dashed containers for systems, repos, regions or layers, coloured icon tiles with short labels, dotted labelled arrows routed with L-shaped bends, and a legend for the tile colours. It renders inline as a visual widget when the agent can, otherwise it saves a self-contained HTML file, and either can be interactive: clicking a case animates the flow end to end.
+
+The repository root is the skill, in the open Agent Skills format (SKILL.md with name and description frontmatter plus assets, references, scripts and examples), so it works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and other agents that support the format. Install with `npx @shibbirweb/architecture-diagram-skill` (Node 18 or newer): it asks which agents and whether to install for this project or your user account; without questions, `npx --yes @shibbirweb/architecture-diagram-skill --agents <agent> --scope project|user --yes`. Or place a copy of the folder, named architecture-diagram-skill, in the skills folder your agent reads: .agents/skills/ for most agents, .claude/skills/ for Claude Code. INSTALL.md lists the folder for each agent.
+
+## Start here
+
+- [INSTALL.md](INSTALL.md): step-by-step install, verification and uninstall instructions written for an AI agent to execute, starting with working out which agent it is and asking for the install scope, then installing with npx or by copying the folder
+- [SKILL.md](SKILL.md): the workflow, with a table of what to do when a capability is missing and the differences between widget mode and file mode
+- [README.md](README.md): what the output looks like, the two modes, the validator and install options
+
+## Reference
+
+- [references/layout-and-routing.md](references/layout-and-routing.md): canvas, tiles, labels, containers, arrow routing and layout patterns, with numbers
+- [references/tiles-and-colours.md](references/tiles-and-colours.md): tile categories, the palette, planned tiles, tile and legend markup
+- [references/icons.md](references/icons.md): 31 icons with their file mode symbol and Tabler class
+- [references/preflight-checklist.md](references/preflight-checklist.md): what to check before showing a diagram
+- [references/interactive-mode.md](references/interactive-mode.md): interactive mode, cases that animate a flow end to end, and how to write them
+- [assets/interactive-runtime.js](assets/interactive-runtime.js): the shared script that plays cases, copied unchanged into interactive diagrams
+- [assets/file-template.html](assets/file-template.html): file mode page with the icon symbols and a small sample
+- [assets/widget-template.html](assets/widget-template.html): widget mode fragment with the same sample
+- [scripts/validate_diagram.js](scripts/validate_diagram.js): checks a diagram file
+- [examples/shop-file.html](examples/shop-file.html), [examples/shop-widget.html](examples/shop-widget.html), [examples/multi-region-file.html](examples/multi-region-file.html): finished examples
+- [bin/architecture-diagram-skill.js](bin/architecture-diagram-skill.js): the npx installer published as @shibbirweb/architecture-diagram-skill
+- [AGENTS.md](AGENTS.md): rules for changing this repository and releasing
+- [CHANGELOG.md](CHANGELOG.md): Features and Fixes for every version
+- [LICENSE](LICENSE): MIT

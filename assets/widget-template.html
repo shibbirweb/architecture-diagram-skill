@@ -1,0 +1,32 @@
+<h2 class="sr-only">Web app in the browser calls the accounts API, which writes to its database and asks an external email provider to send a welcome email.</h2>
+<svg width="100%" viewBox="0 0 680 240" role="img">
+<title>Sign-up flow</title>
+<desc>Web app in the browser calls the accounts API, which writes to its database and asks an external email provider to send a welcome email.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect id="k-browser" class="container" x="40" y="60" width="140" height="140" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th container-title" x="52" y="80" dominant-baseline="central">Browser</text>
+<rect id="k-backend" class="container" x="240" y="60" width="260" height="140" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th container-title" x="252" y="80" dominant-baseline="central">Backend</text>
+<rect id="k-email" class="container" x="560" y="60" width="80" height="140" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th container-title" x="572" y="80" dominant-baseline="central">Email</text>
+<foreignObject id="t-web-app" class="tile" data-cat="screen" x="90" y="110" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#7F77DD;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-browser" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="110" y="164" text-anchor="middle" dominant-baseline="central" data-for="t-web-app">Web app</text>
+<foreignObject id="t-accounts-api" class="tile" data-cat="service" x="290" y="110" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#D85A30;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-server" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="310" y="164" text-anchor="middle" dominant-baseline="central" data-for="t-accounts-api">Accounts API</text>
+<foreignObject id="t-database" class="tile" data-cat="data" x="410" y="110" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#1D9E75;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-database" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="430" y="164" text-anchor="middle" dominant-baseline="central" data-for="t-database">Database</text>
+<foreignObject id="t-provider" class="tile" data-cat="external" x="580" y="110" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#888780;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-mail" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="600" y="164" text-anchor="middle" dominant-baseline="central" data-for="t-provider">Provider</text>
+<path id="c-web-app-to-accounts-api" class="conn" data-from="t-web-app" data-to="t-accounts-api" d="M130 130 H287" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="210" y="120" text-anchor="middle" dominant-baseline="central" data-for="c-web-app-to-accounts-api">HTTPS</text>
+<path id="c-accounts-api-to-database" class="conn" data-from="t-accounts-api" data-to="t-database" d="M330 130 H407" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="370" y="120" text-anchor="middle" dominant-baseline="central" data-for="c-accounts-api-to-database">SQL</text>
+<path id="c-accounts-api-to-provider" class="conn" data-from="t-accounts-api" data-to="t-provider" d="M310 110 V96 H600 V107" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="530" y="86" text-anchor="middle" dominant-baseline="central" data-for="c-accounts-api-to-provider">welcome</text>
+</svg>
+<div class="legend" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:12px;color:var(--text-secondary)">
+  <span class="legend-item" data-cat="screen" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#7F77DD;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Screens</span>
+  <span class="legend-item" data-cat="service" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#D85A30;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Services</span>
+  <span class="legend-item" data-cat="data" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#1D9E75;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Data stores</span>
+  <span class="legend-item" data-cat="external" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#888780;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>External services</span>
+</div>

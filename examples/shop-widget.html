@@ -1,0 +1,419 @@
+<h2 class="sr-only">A shopper uses the storefront, which calls the orders API. The API writes orders to the database, charges the payment provider and puts jobs on a queue. A worker takes jobs, sends receipts through the email provider and will feed a planned search index.</h2>
+<svg width="100%" viewBox="0 0 680 540" role="img">
+<title>Shop architecture</title>
+<desc>A shopper uses the storefront, which calls the orders API. The API writes orders to the database, charges the payment provider and puts jobs on a queue. A worker takes jobs, sends receipts through the email provider and will feed a planned search index.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect id="k-browser" class="container" x="120" y="60" width="120" height="140" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th container-title" x="132" y="80" dominant-baseline="central">Browser</text>
+<rect id="k-backend" class="container" x="280" y="60" width="360" height="300" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th container-title" x="292" y="80" dominant-baseline="central">Backend</text>
+<rect id="k-third-parties" class="container" x="280" y="390" width="360" height="110" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th container-title" x="628" y="410" text-anchor="end" dominant-baseline="central">Third parties</text>
+<foreignObject id="t-shopper" class="tile" data-cat="outside" x="40" y="100" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#888780;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-user" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="60" y="154" text-anchor="middle" dominant-baseline="central" data-for="t-shopper">Shopper</text>
+<foreignObject id="t-storefront" class="tile" data-cat="screen" x="160" y="100" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#7F77DD;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-browser" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="180" y="154" text-anchor="middle" dominant-baseline="central" data-for="t-storefront">Storefront</text>
+<foreignObject id="t-orders-api" class="tile" data-cat="service" x="320" y="100" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#D85A30;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-server" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="340" y="154" text-anchor="middle" dominant-baseline="central" data-for="t-orders-api">Orders API</text>
+<foreignObject id="t-job-queue" class="tile" data-cat="queue" x="440" y="190" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#BA7517;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-stack-2" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="460" y="244" text-anchor="middle" dominant-baseline="central" data-for="t-job-queue">Job queue</text>
+<foreignObject id="t-worker" class="tile" data-cat="service" x="320" y="280" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#D85A30;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-cpu" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="340" y="334" text-anchor="middle" dominant-baseline="central" data-for="t-worker">Worker</text>
+<foreignObject id="t-database" class="tile" data-cat="data" x="570" y="100" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#1D9E75;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-database" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="590" y="154" text-anchor="middle" dominant-baseline="central" data-for="t-database">Database</text>
+<foreignObject id="t-search" class="tile future" data-cat="data" x="570" y="280" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;border:1.5px dashed #1D9E75;box-sizing:border-box;background:transparent;color:#1D9E75;display:flex;align-items:center;justify-content:center"><i class="ti ti-search" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="590" y="334" text-anchor="middle" dominant-baseline="central" data-for="t-search">Search</text>
+<foreignObject id="t-payment-provider" class="tile" data-cat="outside" x="320" y="430" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#888780;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-credit-card" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="340" y="484" text-anchor="middle" dominant-baseline="central" data-for="t-payment-provider">Payment provider</text>
+<foreignObject id="t-email-provider" class="tile" data-cat="outside" x="570" y="430" width="40" height="40"><div style="width:40px;height:40px;border-radius:8px;background:#888780;color:#ffffff;display:flex;align-items:center;justify-content:center"><i class="ti ti-mail" style="font-size:22px" aria-hidden="true"></i></div></foreignObject>
+<text class="ts" x="590" y="484" text-anchor="middle" dominant-baseline="central" data-for="t-email-provider">Email provider</text>
+<path id="c-shopper-to-storefront" class="conn" data-from="t-shopper" data-to="t-storefront" d="M80 120 H157" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<path id="c-storefront-to-orders-api" class="conn" data-from="t-storefront" data-to="t-orders-api" d="M200 120 H317" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="260" y="110" text-anchor="middle" dominant-baseline="central" data-for="c-storefront-to-orders-api">REST</text>
+<path id="c-orders-api-to-database" class="conn" data-from="t-orders-api" data-to="t-database" d="M360 114 H567" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="460" y="104" text-anchor="middle" dominant-baseline="central" data-for="c-orders-api-to-database">orders</text>
+<path id="c-orders-api-to-job-queue" class="conn" data-from="t-orders-api" data-to="t-job-queue" d="M360 128 H460 V187" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="454" y="165" text-anchor="end" dominant-baseline="central" data-for="c-orders-api-to-job-queue">jobs</text>
+<path id="c-job-queue-to-worker" class="conn" data-from="t-job-queue" data-to="t-worker" d="M440 214 H340 V277" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<path id="c-worker-to-search" class="conn" data-from="t-worker" data-to="t-search" d="M360 300 H567" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="460" y="290" text-anchor="middle" dominant-baseline="central" data-for="c-worker-to-search">indexes</text>
+<path id="c-worker-to-email-provider" class="conn" data-from="t-worker" data-to="t-email-provider" d="M360 312 H520 V450 H567" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="526" y="375" text-anchor="start" dominant-baseline="central" data-for="c-worker-to-email-provider">receipts</text>
+<path id="c-orders-api-to-payment-provider" class="conn" data-from="t-orders-api" data-to="t-payment-provider" d="M320 132 H300 V450 H317" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+<text class="ts conn-label" x="306" y="375" text-anchor="start" dominant-baseline="central" data-for="c-orders-api-to-payment-provider">charges</text>
+</svg>
+<div class="legend" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font-size:12px;color:var(--text-secondary)">
+  <span class="legend-item" data-cat="screen" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#7F77DD;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Screens</span>
+  <span class="legend-item" data-cat="service" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#D85A30;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Services</span>
+  <span class="legend-item" data-cat="queue" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#BA7517;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Queues</span>
+  <span class="legend-item" data-cat="data" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#1D9E75;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Data stores</span>
+  <span class="legend-item" data-cat="outside" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="background:#888780;width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>People and outside services</span>
+  <span class="legend-item" data-style="future" style="display:inline-flex;align-items:center;gap:6px"><span class="legend-swatch" style="border:1.5px dashed var(--text-secondary);width:12px;height:12px;border-radius:3px;box-sizing:border-box"></span>Planned</span>
+</div>
+<div class="diagram-controls"></div>
+<script type="application/json" class="diagram-cases">
+{
+  "cases": [
+    {
+      "id": "order",
+      "title": "Shopper places an order",
+      "steps": [
+        {
+          "conn": "c-shopper-to-storefront",
+          "caption": "The shopper opens the storefront and checks out."
+        },
+        {
+          "conn": "c-storefront-to-orders-api",
+          "caption": "The storefront sends the order to the orders API."
+        },
+        {
+          "conn": "c-orders-api-to-payment-provider",
+          "caption": "The API charges the card with the payment provider."
+        },
+        {
+          "conn": "c-orders-api-to-database",
+          "caption": "The payment went through, so the API saves the order."
+        },
+        {
+          "conn": "c-orders-api-to-job-queue",
+          "caption": "The API puts a receipt job on the queue and answers the shopper."
+        },
+        {
+          "conn": "c-job-queue-to-worker",
+          "caption": "The worker takes the job from the queue."
+        },
+        {
+          "conn": "c-worker-to-email-provider",
+          "caption": "The worker sends the receipt through the email provider. Done."
+        }
+      ]
+    },
+    {
+      "id": "declined",
+      "title": "Payment declined",
+      "steps": [
+        {
+          "conn": "c-shopper-to-storefront",
+          "caption": "The shopper opens the storefront and checks out."
+        },
+        {
+          "conn": "c-storefront-to-orders-api",
+          "caption": "The storefront sends the order to the orders API."
+        },
+        {
+          "conn": "c-orders-api-to-payment-provider",
+          "caption": "The payment provider declines the card. The API saves nothing and shows the error.",
+          "error": true
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Order indexed for search (planned)",
+      "steps": [
+        {
+          "conn": "c-orders-api-to-job-queue",
+          "caption": "After saving an order, the API queues an index job."
+        },
+        {
+          "conn": "c-job-queue-to-worker",
+          "caption": "The worker takes the job from the queue."
+        },
+        {
+          "conn": "c-worker-to-search",
+          "caption": "The worker adds the order to the planned search index."
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  var dataNode = document.querySelector('script.diagram-cases');
+  var svg = document.querySelector('svg[role="img"]');
+  var controls = document.querySelector('.diagram-controls');
+  if (!dataNode || !svg || !controls) {
+    return;
+  }
+  var cases = JSON.parse(dataNode.textContent).cases;
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var state = {c: -1, s: -1, playing: false, timer: 0, frame: 0};
+
+  var style = document.createElement('style');
+  style.textContent = [
+    '.dg-dim .tile, .dg-dim .conn, .dg-dim .conn-label, .dg-dim [data-for] { opacity: 0.2; transition: opacity 0.25s; }',
+    '.dg-dim .dg-on { opacity: 1; }',
+    '.conn.dg-active { stroke: var(--text-primary); stroke-width: 1.5; }',
+    '.conn.dg-error { stroke: #E24B4A; }',
+    '.dg-dot { fill: #378ADD; }',
+    '.dg-dot.dg-error { fill: #E24B4A; }',
+    '.dg-ring { fill: none; stroke: #378ADD; stroke-width: 2; }',
+    '.dg-ring.dg-error { stroke: #E24B4A; }',
+    '.dg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }',
+    '.dg-btn { font: inherit; font-size: 12px; line-height: 1.4; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--text-muted); background: transparent; color: var(--text-primary); cursor: pointer; }',
+    '.dg-btn[aria-pressed="true"] { border-color: #378ADD; color: #378ADD; }',
+    '.dg-btn:disabled { opacity: 0.4; cursor: default; }',
+    '.dg-counter { font-size: 12px; color: var(--text-secondary); margin-left: 4px; }',
+    '.dg-caption { margin: 8px 0 0; min-height: 21px; font-size: 14px; color: var(--text-primary); }',
+    '.dg-caption.dg-caption-error { color: var(--text-danger, #A32D2D); }',
+  ].join('\n');
+  (document.head || controls).appendChild(style);
+
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    node.className = className;
+    if (text) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function button(text, className) {
+    var node = make('button', 'dg-btn' + (className ? ' ' + className : ''), text);
+    node.type = 'button';
+    return node;
+  }
+
+  var caseRow = make('div', 'dg-row');
+  var stepRow = make('div', 'dg-row');
+  var caption = make('p', 'dg-caption', 'Pick a case to see it run end to end.');
+  caption.setAttribute('aria-live', 'polite');
+  var caseButtons = cases.map(function (item, index) {
+    var node = button(item.title, 'dg-case');
+    node.setAttribute('aria-pressed', 'false');
+    node.addEventListener('click', function () {
+      start(index);
+    });
+    caseRow.appendChild(node);
+    return node;
+  });
+  var back = button('Back');
+  var play = button('Play');
+  var next = button('Next');
+  var reset = button('Show all');
+  var counter = make('span', 'dg-counter');
+  [back, play, next, reset, counter].forEach(function (node) {
+    stepRow.appendChild(node);
+  });
+  controls.appendChild(caseRow);
+  controls.appendChild(stepRow);
+  controls.appendChild(caption);
+
+  var dot = document.createElementNS(NS, 'circle');
+  dot.setAttribute('r', '4.5');
+  var ring = document.createElementNS(NS, 'rect');
+  ring.setAttribute('rx', '11');
+
+  function byId(id) {
+    return id ? document.getElementById(id) : null;
+  }
+
+  function steps() {
+    return state.c < 0 ? [] : cases[state.c].steps;
+  }
+
+  function stopTimers() {
+    clearTimeout(state.timer);
+    cancelAnimationFrame(state.frame);
+  }
+
+  function detach(node) {
+    if (node.parentNode) {
+      node.parentNode.removeChild(node);
+    }
+  }
+
+  function clearMarks() {
+    svg.classList.remove('dg-dim');
+    Array.prototype.forEach.call(svg.querySelectorAll('.dg-on, .dg-active, .dg-error'), function (node) {
+      node.classList.remove('dg-on', 'dg-active', 'dg-error');
+    });
+    detach(dot);
+    detach(ring);
+  }
+
+  function light(id) {
+    var node = byId(id);
+    if (node) {
+      node.classList.add('dg-on');
+    }
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-for="' + id + '"]'), function (label) {
+      label.classList.add('dg-on');
+    });
+  }
+
+  function tileBox(tile) {
+    var shape = tile.tagName.toLowerCase() === 'g' ? tile.querySelector('rect') : tile;
+    return {
+      x: Number(shape.getAttribute('x')),
+      y: Number(shape.getAttribute('y')),
+      w: Number(shape.getAttribute('width')),
+      h: Number(shape.getAttribute('height')),
+    };
+  }
+
+  function arrive(step) {
+    var conn = byId(step.conn);
+    var tile = byId(conn.getAttribute('data-to'));
+    light(conn.getAttribute('data-to'));
+    if (tile) {
+      var b = tileBox(tile);
+      ring.setAttribute('x', b.x - 4);
+      ring.setAttribute('y', b.y - 4);
+      ring.setAttribute('width', b.w + 8);
+      ring.setAttribute('height', b.h + 8);
+      ring.setAttribute('class', 'dg-ring' + (step.error ? ' dg-error' : ''));
+      svg.appendChild(ring);
+    }
+  }
+
+  function updateButtons() {
+    var list = steps();
+    var atEnd = state.s >= list.length - 1 || (list[state.s] && list[state.s].error);
+    back.disabled = state.c < 0 || state.s <= 0;
+    next.disabled = state.c < 0 || atEnd;
+    reset.disabled = state.c < 0;
+    play.textContent = state.playing ? 'Pause' : (state.c >= 0 && atEnd ? 'Replay' : 'Play');
+    counter.textContent = state.c < 0 ? '' : 'Step ' + (state.s + 1) + ' of ' + list.length;
+    caseButtons.forEach(function (node, index) {
+      node.setAttribute('aria-pressed', index === state.c ? 'true' : 'false');
+    });
+  }
+
+  function afterStep() {
+    var list = steps();
+    if (!state.playing) {
+      updateButtons();
+      return;
+    }
+    if (state.s >= list.length - 1 || list[state.s].error) {
+      state.playing = false;
+      updateButtons();
+      return;
+    }
+    state.timer = setTimeout(function () {
+      state.s++;
+      render(true);
+    }, 700);
+  }
+
+  function travel(conn, step) {
+    var length = conn.getTotalLength();
+    var duration = Math.max(500, Math.min(1400, length * 5));
+    var startTime = null;
+    dot.setAttribute('class', 'dg-dot' + (step.error ? ' dg-error' : ''));
+    svg.appendChild(dot);
+    function tick(now) {
+      if (startTime === null) {
+        startTime = now;
+      }
+      var k = Math.min(1, (now - startTime) / duration);
+      var point = conn.getPointAtLength(length * k);
+      dot.setAttribute('cx', point.x);
+      dot.setAttribute('cy', point.y);
+      if (k < 1) {
+        state.frame = requestAnimationFrame(tick);
+        return;
+      }
+      detach(dot);
+      arrive(step);
+      afterStep();
+    }
+    state.frame = requestAnimationFrame(tick);
+  }
+
+  function render(animate) {
+    stopTimers();
+    clearMarks();
+    var list = steps();
+    svg.classList.add('dg-dim');
+    for (var i = 0; i <= state.s; i++) {
+      var conn = byId(list[i].conn);
+      conn.classList.add('dg-on', 'dg-active');
+      if (list[i].error) {
+        conn.classList.add('dg-error');
+      }
+      light(conn.id);
+      light(conn.getAttribute('data-from'));
+      if (i < state.s) {
+        light(conn.getAttribute('data-to'));
+      }
+    }
+    var current = list[state.s];
+    caption.textContent = (state.s + 1) + '. ' + current.caption;
+    caption.className = 'dg-caption' + (current.error ? ' dg-caption-error' : '');
+    updateButtons();
+    if (animate && !reduced) {
+      travel(byId(current.conn), current);
+      return;
+    }
+    arrive(current);
+    afterStep();
+  }
+
+  function start(index) {
+    state.c = index;
+    state.s = 0;
+    state.playing = true;
+    render(true);
+  }
+
+  play.addEventListener('click', function () {
+    var list = steps();
+    if (state.c < 0) {
+      start(0);
+      return;
+    }
+    if (state.playing) {
+      state.playing = false;
+      render(false);
+      return;
+    }
+    state.playing = true;
+    if (state.s >= list.length - 1 || list[state.s].error) {
+      state.s = 0;
+    } else {
+      state.s++;
+    }
+    render(true);
+  });
+
+  next.addEventListener('click', function () {
+    state.playing = false;
+    state.s++;
+    render(true);
+  });
+
+  back.addEventListener('click', function () {
+    state.playing = false;
+    state.s--;
+    render(false);
+  });
+
+  reset.addEventListener('click', function () {
+    stopTimers();
+    state.c = -1;
+    state.s = -1;
+    state.playing = false;
+    clearMarks();
+    caption.textContent = 'Pick a case to see it run end to end.';
+    caption.className = 'dg-caption';
+    updateButtons();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (state.c < 0 || (event.target && /input|textarea|select/i.test(event.target.tagName))) {
+      return;
+    }
+    if (event.key === 'ArrowRight' && !next.disabled) {
+      next.click();
+    } else if (event.key === 'ArrowLeft' && !back.disabled) {
+      back.click();
+    }
+  });
+
+  updateButtons();
+})();
+</script>

@@ -1,0 +1,42 @@
+{
+  "skill_name": "architecture-diagram-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "draw the architecture of this repo as a cloud style diagram: dashed boxes per service, icons, dotted arrows, a legend",
+      "expected_output": "One diagram built from the template for the agent's mode, with a container per service found in the repo, tiles for its parts, dotted labelled arrows and a legend; the validator prints OK; a short reply that names assumed parts and does not repeat the diagram.",
+      "files": [],
+      "expectations": [
+        "Every tile and arrow matches something in the repository (a service, a client, a store, an outside call)",
+        "node scripts/validate_diagram.js <file> prints a line starting with OK",
+        "2 to 5 tile categories, each listed once in the legend",
+        "No arrow passes through an icon, a label or a container title",
+        "No em-dash characters in the diagram or the reply"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "make a diagram like this for our setup: users hit DNS, which sends them to a load balancer in the primary region, app containers behind it, a cache and a database, and a standby region with the same, database replicating across",
+      "expected_output": "A two-region diagram with the standby region mirrored so the databases face each other, labels beside tiles where arrows leave from below, and a replication arrow between the regions; file mode may use the 960 width.",
+      "files": [],
+      "expectations": [
+        "Two region containers with titles in corners no arrow crosses",
+        "The load balancer to app arrow leaves from a side its label does not block",
+        "One replication arrow between the two database tiles",
+        "The validator prints OK"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "show what this ticket changes: today the web app calls the payment provider directly, after the change it goes through a new payments service with a queue",
+      "expected_output": "A before and after diagram: two containers titled today and after the change, the same tiles in the same places, the new service and queue marked as new or planned, and a legend that explains it.",
+      "files": [],
+      "expectations": [
+        "Two containers side by side, one for today and one for after the change",
+        "New parts are a distinct category or dashed planned tiles, and the legend says which",
+        "The reply says which parts are proposed rather than existing",
+        "The validator prints OK"
+      ]
+    }
+  ]
+}

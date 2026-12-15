@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web app in two regions</title>
+  <style>
+    :root {
+      --text-primary: #2c2c2a;
+      --text-secondary: #5f5e5a;
+      --text-muted: #888780;
+      --page: #ffffff;
+      --text-danger: #A32D2D;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --text-primary: #f1efe8;
+        --text-secondary: #b4b2a9;
+        --text-muted: #888780;
+        --page: #1f1f1d;
+        --text-danger: #F09595;
+      }
+    }
+    body { margin: 0; padding: 24px; background: var(--page); color: var(--text-primary); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .diagram { margin: 0 auto; }
+    .title { margin: 0; font-size: 14px; font-weight: 500; }
+    .caption { margin: 2px 0 12px; font-size: 12px; color: var(--text-secondary); }
+    svg { display: block; font-family: inherit; }
+    .t { font-size: 14px; fill: var(--text-primary); }
+    .th { font-size: 14px; font-weight: 500; fill: var(--text-primary); }
+    .ts { font-size: 12px; fill: var(--text-secondary); }
+    .tile rect { fill: var(--c); stroke: var(--c); stroke-width: 1.5; }
+    .tile use { color: #ffffff; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tile.future rect { fill: none; stroke-dasharray: 4 3; }
+    .tile.future use { color: var(--c); }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--c); box-sizing: border-box; }
+    .legend-swatch.future { background: none; border: 1.5px dashed var(--text-secondary); }
+    .c-gray { --c: #888780; }
+    .c-purple { --c: #7F77DD; }
+    .c-coral { --c: #D85A30; }
+    .c-teal { --c: #1D9E75; }
+    .c-amber { --c: #BA7517; }
+    .c-blue { --c: #378ADD; }
+    .c-pink { --c: #D4537E; }
+    .c-green { --c: #639922; }
+  </style>
+</head>
+<body>
+  <main class="diagram" style="max-width:960px">
+    <p class="title">Web app in two regions</p>
+    <p class="caption">DNS sends users to the primary region and fails over to the standby; the database replicates across.</p>
+    <svg width="100%" viewBox="0 0 960 720" role="img">
+      <title>Web app in two regions</title>
+      <desc>Users reach DNS, which routes to the load balancer in region A and fails over to region B. Each region runs app containers that use a cache and a database. The region A database replicates to region B. Both regions pull images from a shared container registry.</desc>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></symbol>
+        <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h0M9.5 6.5h0"/></symbol>
+        <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/></symbol>
+        <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M7 20h10M9 16v4M15 16v4"/></symbol>
+        <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h0M7 16.5h0"/></symbol>
+        <symbol id="i-api" viewBox="0 0 24 24"><path d="M8 4a2 2 0 0 0-2 2v3a2 3 0 0 1-2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2M16 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0-2 3v3a2 2 0 0 1-2 2"/></symbol>
+        <symbol id="i-function" viewBox="0 0 24 24"><path d="M6 20l6.5-9M19 20c-6 0-6-16-12-16"/></symbol>
+        <symbol id="i-container" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+        <symbol id="i-worker" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/><rect x="9" y="9" width="6" height="6"/><path d="M3 10h2M3 14h2M10 3v2M14 3v2M21 10h-2M21 14h-2M14 21v-2M10 21v-2"/></symbol>
+        <symbol id="i-scheduler" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
+        <symbol id="i-queue" viewBox="0 0 24 24"><path d="M12 4L4 8l8 4 8-4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></symbol>
+        <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6a8 3 0 0 0 16 0V6M4 12v6a8 3 0 0 0 16 0v-6"/></symbol>
+        <symbol id="i-bucket" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7l2 11a6 2 0 0 0 12 0l2-11"/></symbol>
+        <symbol id="i-cache" viewBox="0 0 24 24"><path d="M13 3v7h6l-8 11v-7H5l8-11z"/></symbol>
+        <symbol id="i-secret" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 16h0"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L19 4M18 5l2 2M15 8l2 2"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+        <symbol id="i-message" viewBox="0 0 24 24"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></symbol>
+        <symbol id="i-balancer" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v3M12 10l-6 6M12 10l6 6M6 12v4h4M18 12v4h-4"/></symbol>
+        <symbol id="i-firewall" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3z"/></symbol>
+        <symbol id="i-payment" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h0M11 15h2"/></symbol>
+        <symbol id="i-monitor" viewBox="0 0 24 24"><path d="M4 19h16M4 15l4-6 4 2 4-5 4 4"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.6 1.5H18a3.75 3.75 0 0 1 0 7.5H7z"/></symbol>
+        <symbol id="i-ci" viewBox="0 0 24 24"><circle cx="7" cy="18" r="2"/><circle cx="7" cy="6" r="2"/><circle cx="17" cy="6" r="2"/><path d="M7 8v8M17 8v1a5 5 0 0 1-5 5H9a2 2 0 0 0-2 2"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"/></symbol>
+        <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></symbol>
+        <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17H6V3H4M6 5l14 1-1 7H6"/></symbol>
+      </defs>
+      <rect id="k-region-a" class="container" x="40" y="200" width="400" height="320" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+      <text class="th container-title" x="52" y="220" dominant-baseline="central">Region A, primary</text>
+      <rect id="k-region-b" class="container" x="520" y="200" width="400" height="320" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+      <text class="th container-title" x="532" y="220" dominant-baseline="central">Region B, standby</text>
+      <rect id="k-shared" class="container" x="40" y="560" width="880" height="120" rx="10" fill="none" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 4"/>
+      <text class="th container-title" x="52" y="580" dominant-baseline="central">Shared services</text>
+      <g id="t-users" class="tile c-gray" data-cat="people"><rect x="460" y="40" width="40" height="40" rx="8"/><use href="#i-users" x="468" y="48" width="24" height="24"/></g>
+      <text class="ts" x="508" y="60" text-anchor="start" dominant-baseline="central" data-for="t-users">Users</text>
+      <g id="t-dns" class="tile c-blue" data-cat="network"><rect x="460" y="120" width="40" height="40" rx="8"/><use href="#i-globe" x="468" y="128" width="24" height="24"/></g>
+      <text class="ts" x="480" y="174" text-anchor="middle" dominant-baseline="central" data-for="t-dns">DNS with failover</text>
+      <g id="t-lb-a" class="tile c-blue" data-cat="network"><rect x="220" y="240" width="40" height="40" rx="8"/><use href="#i-balancer" x="228" y="248" width="24" height="24"/></g>
+      <text class="ts" x="212" y="260" text-anchor="end" dominant-baseline="central" data-for="t-lb-a">Load balancer</text>
+      <g id="t-app-a" class="tile c-coral" data-cat="compute"><rect x="220" y="330" width="40" height="40" rx="8"/><use href="#i-container" x="228" y="338" width="24" height="24"/></g>
+      <text class="ts" x="268" y="350" text-anchor="start" dominant-baseline="central" data-for="t-app-a">App containers</text>
+      <g id="t-cache-a" class="tile c-teal" data-cat="data"><rect x="120" y="430" width="40" height="40" rx="8"/><use href="#i-cache" x="128" y="438" width="24" height="24"/></g>
+      <text class="ts" x="140" y="484" text-anchor="middle" dominant-baseline="central" data-for="t-cache-a">Cache</text>
+      <g id="t-db-a" class="tile c-teal" data-cat="data"><rect x="320" y="430" width="40" height="40" rx="8"/><use href="#i-database" x="328" y="438" width="24" height="24"/></g>
+      <text class="ts" x="340" y="484" text-anchor="middle" dominant-baseline="central" data-for="t-db-a">Database</text>
+      <g id="t-lb-b" class="tile c-blue" data-cat="network"><rect x="700" y="240" width="40" height="40" rx="8"/><use href="#i-balancer" x="708" y="248" width="24" height="24"/></g>
+      <text class="ts" x="692" y="260" text-anchor="end" dominant-baseline="central" data-for="t-lb-b">Load balancer</text>
+      <g id="t-app-b" class="tile c-coral" data-cat="compute"><rect x="700" y="330" width="40" height="40" rx="8"/><use href="#i-container" x="708" y="338" width="24" height="24"/></g>
+      <text class="ts" x="748" y="350" text-anchor="start" dominant-baseline="central" data-for="t-app-b">App containers</text>
+      <g id="t-db-b" class="tile c-teal" data-cat="data"><rect x="600" y="430" width="40" height="40" rx="8"/><use href="#i-database" x="608" y="438" width="24" height="24"/></g>
+      <text class="ts" x="620" y="484" text-anchor="middle" dominant-baseline="central" data-for="t-db-b">Database</text>
+      <g id="t-cache-b" class="tile c-teal" data-cat="data"><rect x="800" y="430" width="40" height="40" rx="8"/><use href="#i-cache" x="808" y="438" width="24" height="24"/></g>
+      <text class="ts" x="820" y="484" text-anchor="middle" dominant-baseline="central" data-for="t-cache-b">Cache</text>
+      <g id="t-storage" class="tile c-teal" data-cat="data"><rect x="80" y="596" width="40" height="40" rx="8"/><use href="#i-bucket" x="88" y="604" width="24" height="24"/></g>
+      <text class="ts" x="100" y="650" text-anchor="middle" dominant-baseline="central" data-for="t-storage">Object storage</text>
+      <g id="t-registry" class="tile c-pink" data-cat="shared"><rect x="460" y="596" width="40" height="40" rx="8"/><use href="#i-container" x="468" y="604" width="24" height="24"/></g>
+      <text class="ts" x="480" y="650" text-anchor="middle" dominant-baseline="central" data-for="t-registry">Container registry</text>
+      <g id="t-secrets" class="tile c-pink" data-cat="shared"><rect x="840" y="596" width="40" height="40" rx="8"/><use href="#i-secret" x="848" y="604" width="24" height="24"/></g>
+      <text class="ts" x="860" y="650" text-anchor="middle" dominant-baseline="central" data-for="t-secrets">Secrets</text>
+      <path id="c-users-to-dns" class="conn" data-from="t-users" data-to="t-dns" d="M480 80 V117" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <path id="c-dns-to-lb-a" class="conn" data-from="t-dns" data-to="t-lb-a" d="M460 140 H240 V237" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="350" y="130" text-anchor="middle" dominant-baseline="central" data-for="c-dns-to-lb-a">primary</text>
+      <path id="c-dns-to-lb-b" class="conn" data-from="t-dns" data-to="t-lb-b" d="M500 140 H720 V237" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="610" y="130" text-anchor="middle" dominant-baseline="central" data-for="c-dns-to-lb-b">failover</text>
+      <path id="c-lb-a-to-app-a" class="conn" data-from="t-lb-a" data-to="t-app-a" d="M240 280 V327" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <path id="c-app-a-to-cache-a" class="conn" data-from="t-app-a" data-to="t-cache-a" d="M220 350 H140 V427" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="146" y="395" text-anchor="start" dominant-baseline="central" data-for="c-app-a-to-cache-a">sessions</text>
+      <path id="c-app-a-to-db-a" class="conn" data-from="t-app-a" data-to="t-db-a" d="M240 370 V450 H317" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="280" y="440" text-anchor="middle" dominant-baseline="central" data-for="c-app-a-to-db-a">SQL</text>
+      <path id="c-lb-b-to-app-b" class="conn" data-from="t-lb-b" data-to="t-app-b" d="M720 280 V327" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <path id="c-app-b-to-db-b" class="conn" data-from="t-app-b" data-to="t-db-b" d="M700 350 H620 V427" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="626" y="395" text-anchor="start" dominant-baseline="central" data-for="c-app-b-to-db-b">SQL</text>
+      <path id="c-app-b-to-cache-b" class="conn" data-from="t-app-b" data-to="t-cache-b" d="M720 370 V450 H797" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="760" y="440" text-anchor="middle" dominant-baseline="central" data-for="c-app-b-to-cache-b">sessions</text>
+      <path id="c-db-a-to-db-b" class="conn" data-from="t-db-a" data-to="t-db-b" d="M360 456 H597" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="480" y="446" text-anchor="middle" dominant-baseline="central" data-for="c-db-a-to-db-b">replication</text>
+      <path id="c-registry-to-region-a" class="conn" data-from="t-registry" data-to="k-region-a" d="M460 616 H240 V523" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="246" y="540" text-anchor="start" dominant-baseline="central" data-for="c-registry-to-region-a">pulls images</text>
+      <path id="c-registry-to-region-b" class="conn" data-from="t-registry" data-to="k-region-b" d="M500 616 H720 V523" fill="none" stroke="var(--text-secondary)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arrow)"/>
+      <text class="ts conn-label" x="726" y="540" text-anchor="start" dominant-baseline="central" data-for="c-registry-to-region-b">pulls images</text>
+    </svg>
+    <div class="legend">
+      <span class="legend-item" data-cat="people"><span class="legend-swatch c-gray"></span>People</span>
+      <span class="legend-item" data-cat="network"><span class="legend-swatch c-blue"></span>Network and routing</span>
+      <span class="legend-item" data-cat="compute"><span class="legend-swatch c-coral"></span>Compute</span>
+      <span class="legend-item" data-cat="data"><span class="legend-swatch c-teal"></span>Data stores</span>
+      <span class="legend-item" data-cat="shared"><span class="legend-swatch c-pink"></span>Shared tooling</span>
+    </div>
+    <div class="diagram-controls"></div>
+    <script type="application/json" class="diagram-cases">
+{
+  "cases": [
+    {
+      "id": "request",
+      "title": "A normal request",
+      "steps": [
+        {
+          "conn": "c-users-to-dns",
+          "caption": "A user looks up the site name."
+        },
+        {
+          "conn": "c-dns-to-lb-a",
+          "caption": "DNS answers with the primary region, because its health check passes."
+        },
+        {
+          "conn": "c-lb-a-to-app-a",
+          "caption": "The load balancer hands the request to an app container."
+        },
+        {
+          "conn": "c-app-a-to-cache-a",
+          "caption": "The app reads the session from the cache."
+        },
+        {
+          "conn": "c-app-a-to-db-a",
+          "caption": "The app reads and writes the data in the primary database."
+        },
+        {
+          "conn": "c-db-a-to-db-b",
+          "caption": "The write replicates to the standby database in region B."
+        }
+      ]
+    },
+    {
+      "id": "failover",
+      "title": "Region A is down",
+      "steps": [
+        {
+          "conn": "c-users-to-dns",
+          "caption": "A user looks up the site name."
+        },
+        {
+          "conn": "c-dns-to-lb-a",
+          "caption": "The health check of region A fails, so DNS stops sending users there.",
+          "error": true
+        }
+      ]
+    },
+    {
+      "id": "standby",
+      "title": "Served by region B",
+      "steps": [
+        {
+          "conn": "c-users-to-dns",
+          "caption": "After failover, a user looks up the site name."
+        },
+        {
+          "conn": "c-dns-to-lb-b",
+          "caption": "DNS answers with region B."
+        },
+        {
+          "conn": "c-lb-b-to-app-b",
+          "caption": "The load balancer in region B hands the request to an app container."
+        },
+        {
+          "conn": "c-app-b-to-cache-b",
+          "caption": "The app reads the session from its own cache."
+        },
+        {
+          "conn": "c-app-b-to-db-b",
+          "caption": "The app uses the replicated database, now promoted to primary."
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <script>
+(function () {
+  var dataNode = document.querySelector('script.diagram-cases');
+  var svg = document.querySelector('svg[role="img"]');
+  var controls = document.querySelector('.diagram-controls');
+  if (!dataNode || !svg || !controls) {
+    return;
+  }
+  var cases = JSON.parse(dataNode.textContent).cases;
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var state = {c: -1, s: -1, playing: false, timer: 0, frame: 0};
+
+  var style = document.createElement('style');
+  style.textContent = [
+    '.dg-dim .tile, .dg-dim .conn, .dg-dim .conn-label, .dg-dim [data-for] { opacity: 0.2; transition: opacity 0.25s; }',
+    '.dg-dim .dg-on { opacity: 1; }',
+    '.conn.dg-active { stroke: var(--text-primary); stroke-width: 1.5; }',
+    '.conn.dg-error { stroke: #E24B4A; }',
+    '.dg-dot { fill: #378ADD; }',
+    '.dg-dot.dg-error { fill: #E24B4A; }',
+    '.dg-ring { fill: none; stroke: #378ADD; stroke-width: 2; }',
+    '.dg-ring.dg-error { stroke: #E24B4A; }',
+    '.dg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }',
+    '.dg-btn { font: inherit; font-size: 12px; line-height: 1.4; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--text-muted); background: transparent; color: var(--text-primary); cursor: pointer; }',
+    '.dg-btn[aria-pressed="true"] { border-color: #378ADD; color: #378ADD; }',
+    '.dg-btn:disabled { opacity: 0.4; cursor: default; }',
+    '.dg-counter { font-size: 12px; color: var(--text-secondary); margin-left: 4px; }',
+    '.dg-caption { margin: 8px 0 0; min-height: 21px; font-size: 14px; color: var(--text-primary); }',
+    '.dg-caption.dg-caption-error { color: var(--text-danger, #A32D2D); }',
+  ].join('\n');
+  (document.head || controls).appendChild(style);
+
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    node.className = className;
+    if (text) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  function button(text, className) {
+    var node = make('button', 'dg-btn' + (className ? ' ' + className : ''), text);
+    node.type = 'button';
+    return node;
+  }
+
+  var caseRow = make('div', 'dg-row');
+  var stepRow = make('div', 'dg-row');
+  var caption = make('p', 'dg-caption', 'Pick a case to see it run end to end.');
+  caption.setAttribute('aria-live', 'polite');
+  var caseButtons = cases.map(function (item, index) {
+    var node = button(item.title, 'dg-case');
+    node.setAttribute('aria-pressed', 'false');
+    node.addEventListener('click', function () {
+      start(index);
+    });
+    caseRow.appendChild(node);
+    return node;
+  });
+  var back = button('Back');
+  var play = button('Play');
+  var next = button('Next');
+  var reset = button('Show all');
+  var counter = make('span', 'dg-counter');
+  [back, play, next, reset, counter].forEach(function (node) {
+    stepRow.appendChild(node);
+  });
+  controls.appendChild(caseRow);
+  controls.appendChild(stepRow);
+  controls.appendChild(caption);
+
+  var dot = document.createElementNS(NS, 'circle');
+  dot.setAttribute('r', '4.5');
+  var ring = document.createElementNS(NS, 'rect');
+  ring.setAttribute('rx', '11');
+
+  function byId(id) {
+    return id ? document.getElementById(id) : null;
+  }
+
+  function steps() {
+    return state.c < 0 ? [] : cases[state.c].steps;
+  }
+
+  function stopTimers() {
+    clearTimeout(state.timer);
+    cancelAnimationFrame(state.frame);
+  }
+
+  function detach(node) {
+    if (node.parentNode) {
+      node.parentNode.removeChild(node);
+    }
+  }
+
+  function clearMarks() {
+    svg.classList.remove('dg-dim');
+    Array.prototype.forEach.call(svg.querySelectorAll('.dg-on, .dg-active, .dg-error'), function (node) {
+      node.classList.remove('dg-on', 'dg-active', 'dg-error');
+    });
+    detach(dot);
+    detach(ring);
+  }
+
+  function light(id) {
+    var node = byId(id);
+    if (node) {
+      node.classList.add('dg-on');
+    }
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-for="' + id + '"]'), function (label) {
+      label.classList.add('dg-on');
+    });
+  }
+
+  function tileBox(tile) {
+    var shape = tile.tagName.toLowerCase() === 'g' ? tile.querySelector('rect') : tile;
+    return {
+      x: Number(shape.getAttribute('x')),
+      y: Number(shape.getAttribute('y')),
+      w: Number(shape.getAttribute('width')),
+      h: Number(shape.getAttribute('height')),
+    };
+  }
+
+  function arrive(step) {
+    var conn = byId(step.conn);
+    var tile = byId(conn.getAttribute('data-to'));
+    light(conn.getAttribute('data-to'));
+    if (tile) {
+      var b = tileBox(tile);
+      ring.setAttribute('x', b.x - 4);
+      ring.setAttribute('y', b.y - 4);
+      ring.setAttribute('width', b.w + 8);
+      ring.setAttribute('height', b.h + 8);
+      ring.setAttribute('class', 'dg-ring' + (step.error ? ' dg-error' : ''));
+      svg.appendChild(ring);
+    }
+  }
+
+  function updateButtons() {
+    var list = steps();
+    var atEnd = state.s >= list.length - 1 || (list[state.s] && list[state.s].error);
+    back.disabled = state.c < 0 || state.s <= 0;
+    next.disabled = state.c < 0 || atEnd;
+    reset.disabled = state.c < 0;
+    play.textContent = state.playing ? 'Pause' : (state.c >= 0 && atEnd ? 'Replay' : 'Play');
+    counter.textContent = state.c < 0 ? '' : 'Step ' + (state.s + 1) + ' of ' + list.length;
+    caseButtons.forEach(function (node, index) {
+      node.setAttribute('aria-pressed', index === state.c ? 'true' : 'false');
+    });
+  }
+
+  function afterStep() {
+    var list = steps();
+    if (!state.playing) {
+      updateButtons();
+      return;
+    }
+    if (state.s >= list.length - 1 || list[state.s].error) {
+      state.playing = false;
+      updateButtons();
+      return;
+    }
+    state.timer = setTimeout(function () {
+      state.s++;
+      render(true);
+    }, 700);
+  }
+
+  function travel(conn, step) {
+    var length = conn.getTotalLength();
+    var duration = Math.max(500, Math.min(1400, length * 5));
+    var startTime = null;
+    dot.setAttribute('class', 'dg-dot' + (step.error ? ' dg-error' : ''));
+    svg.appendChild(dot);
+    function tick(now) {
+      if (startTime === null) {
+        startTime = now;
+      }
+      var k = Math.min(1, (now - startTime) / duration);
+      var point = conn.getPointAtLength(length * k);
+      dot.setAttribute('cx', point.x);
+      dot.setAttribute('cy', point.y);
+      if (k < 1) {
+        state.frame = requestAnimationFrame(tick);
+        return;
+      }
+      detach(dot);
+      arrive(step);
+      afterStep();
+    }
+    state.frame = requestAnimationFrame(tick);
+  }
+
+  function render(animate) {
+    stopTimers();
+    clearMarks();
+    var list = steps();
+    svg.classList.add('dg-dim');
+    for (var i = 0; i <= state.s; i++) {
+      var conn = byId(list[i].conn);
+      conn.classList.add('dg-on', 'dg-active');
+      if (list[i].error) {
+        conn.classList.add('dg-error');
+      }
+      light(conn.id);
+      light(conn.getAttribute('data-from'));
+      if (i < state.s) {
+        light(conn.getAttribute('data-to'));
+      }
+    }
+    var current = list[state.s];
+    caption.textContent = (state.s + 1) + '. ' + current.caption;
+    caption.className = 'dg-caption' + (current.error ? ' dg-caption-error' : '');
+    updateButtons();
+    if (animate && !reduced) {
+      travel(byId(current.conn), current);
+      return;
+    }
+    arrive(current);
+    afterStep();
+  }
+
+  function start(index) {
+    state.c = index;
+    state.s = 0;
+    state.playing = true;
+    render(true);
+  }
+
+  play.addEventListener('click', function () {
+    var list = steps();
+    if (state.c < 0) {
+      start(0);
+      return;
+    }
+    if (state.playing) {
+      state.playing = false;
+      render(false);
+      return;
+    }
+    state.playing = true;
+    if (state.s >= list.length - 1 || list[state.s].error) {
+      state.s = 0;
+    } else {
+      state.s++;
+    }
+    render(true);
+  });
+
+  next.addEventListener('click', function () {
+    state.playing = false;
+    state.s++;
+    render(true);
+  });
+
+  back.addEventListener('click', function () {
+    state.playing = false;
+    state.s--;
+    render(false);
+  });
+
+  reset.addEventListener('click', function () {
+    stopTimers();
+    state.c = -1;
+    state.s = -1;
+    state.playing = false;
+    clearMarks();
+    caption.textContent = 'Pick a case to see it run end to end.';
+    caption.className = 'dg-caption';
+    updateButtons();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (state.c < 0 || (event.target && /input|textarea|select/i.test(event.target.tagName))) {
+      return;
+    }
+    if (event.key === 'ArrowRight' && !next.disabled) {
+      next.click();
+    } else if (event.key === 'ArrowLeft' && !back.disabled) {
+      back.click();
+    }
+  });
+
+  updateButtons();
+})();
+    </script>
+  </main>
+</body>
+</html>
