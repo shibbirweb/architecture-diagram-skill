@@ -10,8 +10,11 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const REFERENCES = path.join(ROOT, 'references');
-const MAX_DESCRIPTION_CHARS = 500;
-const MAX_SKILL_LINES = 150;
+// Hosts load the description into every session, before the skill is called, so it stays tiny.
+// SKILL.md loads when the skill is called; it routes to references, which load only when a step needs them.
+const MAX_DESCRIPTION_CHARS = 300;
+const MAX_SKILL_LINES = 80;
+const MAX_SKILL_TOKENS = 1200;
 const MAX_REFERENCE_LINES = 200;
 const EM_DASH = String.fromCharCode(0x2014);
 
@@ -49,9 +52,10 @@ if (description) {
     description.length <= MAX_DESCRIPTION_CHARS,
     `${description.length} characters, about ${tokens(description)} tokens`);
 }
-report(`SKILL.md is at most ${MAX_SKILL_LINES} lines`,
-  lineCount(skill) <= MAX_SKILL_LINES,
+report(`SKILL.md is at most ${MAX_SKILL_LINES} lines and about ${MAX_SKILL_TOKENS} tokens`,
+  lineCount(skill) <= MAX_SKILL_LINES && tokens(skill) <= MAX_SKILL_TOKENS,
   `${lineCount(skill)} lines, about ${tokens(skill)} tokens`);
+report('SKILL.md tells the agent to open references only when a step needs them', /Open it when you reach that step/.test(skill));
 
 const referenceFiles = fs.readdirSync(REFERENCES).filter(f => f.endsWith('.md')).sort();
 referenceFiles.forEach(file => {

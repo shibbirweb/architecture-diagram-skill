@@ -3,6 +3,16 @@
 A tile's colour says what kind of thing it is, so the reader can find "all the data stores"
 without reading a label. That only works with few colours and a legend.
 
+## The two modes at a glance
+
+The templates mark up the same sample, so comparing them shows every difference:
+
+| Part | Widget mode | File mode |
+|---|---|---|
+| Tile | `<foreignObject class="tile" data-cat>` holding a 40x40 div with `<i class="ti ti-...">` | `<g class="tile c-<colour>" data-cat>` with a `<rect>` and `<use href="#i-...">` |
+| Colour | `#hex` in the div style, same `#hex` on the legend swatch | `c-<colour>` class on the tile and on the legend swatch |
+| Theme | host CSS variables and `t`, `ts`, `th` classes | the template's own variables, light and dark |
+
 ## Categories
 
 Pick 2 to 5 categories by role, not by technology, and keep them for the whole diagram. A

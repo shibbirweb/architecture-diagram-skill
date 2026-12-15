@@ -25,6 +25,10 @@ This is [`examples/shop-file.html`](examples/shop-file.html) in interactive mode
 
 The examples in [`examples/`](examples/) show a small shop (a storefront, an orders API, a queue and worker, a database, a planned search index, payment and email providers) and a web app in two regions behind DNS failover with shared services. Both are interactive: open the `-file.html` ones in a browser and click a case.
 
+## Small until it is called
+
+Before the skill is called, an agent loads only its description: under 300 characters, about 75 tokens, in every session. Calling it loads `SKILL.md`, a router of about 60 lines (about 1,000 tokens) that sends each step to one reference, opened only when the agent reaches that step: layout and routing, tiles and colours, icons, interactive mode (only when cases are asked for) or the pre-flight checklist (only without a shell). `tests/budget.test.js` keeps these limits.
+
 ## Two output modes
 
 | | Widget mode | File mode |
