@@ -44,7 +44,7 @@ jobs:
       RELEASE_TAG: ${{ github.event.release.tag_name }}
       PRERELEASE: ${{ (github.event.release.prerelease || inputs.prerelease) && 'true' || 'false' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.release.tag_name || github.sha }}
           fetch-depth: 0
