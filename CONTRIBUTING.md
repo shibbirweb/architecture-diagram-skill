@@ -42,6 +42,6 @@ If the validator printed `OK` for a diagram that still looked broken (an arrow t
 
 ## Releases
 
-Maintainers release by merging a pull request that sets a new version in `package.json` and its section in `CHANGELOG.md`, then publishing a GitHub release tagged with that version; publishing the release publishes to npm. See the Releasing section of [AGENTS.md](AGENTS.md).
+Maintainers release by merging a pull request that sets a new version in `package.json` and its section in `CHANGELOG.md`, then clicking Run workflow on the `release` workflow, which publishes to npm and creates the tag and GitHub release with notes from `CHANGELOG.md`. See the Releasing section of [AGENTS.md](AGENTS.md).
 
 By contributing you agree that your contributions are licensed under the [MIT License](LICENSE), and to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

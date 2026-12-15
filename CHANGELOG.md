@@ -8,14 +8,14 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 - Inside a section, `### Features` and `### Fixes` with one `- ` line per change. Leave out a subsection that would be empty.
 - Changes merged before their version is chosen go under `## [Unreleased]` at the top. To release, rename it to the new version and date, and set the same version in `package.json`.
 
-When a GitHub release is published, the release workflow sets its description to the body of the version's section, without its `##` heading, so release notes are written here and nowhere else.
+The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release notes, so release notes are written here and nowhere else.
 
 ## [0.1.1] - 2026-12-15
 
 ### Fixes
 
 - Smaller context cost: the description is under 300 characters (about 75 tokens, loaded into every session before the skill is called), and `SKILL.md` is a 60 line router (about 1,000 tokens, from about 1,800) that opens each reference only at the step that needs it. `tests/budget.test.js` enforces the limits.
-- Releases publish to npm only when a GitHub release is published, through npm trusted publishing with provenance and no stored token. The release must be tagged with the `package.json` version on `main`; a pre-release publishes under the npm dist-tag `next`, and the release description is always this changelog's section for the version.
+- Releases start on purpose, never on a push: Run workflow on the `release` workflow checks everything, publishes to npm through trusted publishing (provenance, no stored token), then creates the tag and the GitHub release with notes from this changelog. A release published by hand on GitHub does the same. A pre-release publishes under the npm dist-tag `next`.
 
 ## [0.1.0] - 2026-12-14
 

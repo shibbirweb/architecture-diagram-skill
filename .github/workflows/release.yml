@@ -1,27 +1,30 @@
 name: release
 
-# Publishes @shibbirweb/architecture-diagram-skill to npm when a GitHub release is published.
-# Pushes and merges to main publish nothing.
-# To release: set the version in package.json and its CHANGELOG.md section on main, then create a
-# GitHub release with a new tag vX.Y.Z (same version) on main. The job checks that the tag matches
-# package.json and points at a commit on main, runs every check, publishes with provenance, and sets
-# the release description to the version's CHANGELOG.md section (anything typed there is replaced).
-# A release marked as a pre-release publishes under the npm dist-tag "next" instead of "latest".
-# A failed run is retried with "Re-run jobs", or from the Actions tab (Run workflow) with the tag;
-# npm publish is skipped when that version is already on npm.
-# npm auth works two ways. Until a trusted publisher is set up on npmjs.com, npm publish uses the
-# NPM_TOKEN repository secret. Once the package has a trusted publisher for this repository and the
-# workflow file name release.yml, npm 11.5.1 or newer signs in with the job's OIDC token (id-token: write)
-# and NPM_TOKEN can be removed. Renaming this file breaks trusted publishing until npmjs.com is updated.
+# Publishes @shibbirweb/architecture-diagram-skill to npm and creates its GitHub release.
+# Pushes and merges to main publish nothing. A release starts one of two ways:
+#   1. Run workflow (Actions tab, on main): reads the version from package.json, runs every check,
+#      publishes to npm, then creates tag vX.Y.Z and the GitHub release on the commit it ran on.
+#   2. Publishing a GitHub release by hand with tag vX.Y.Z on main: runs the same checks and publishes.
+# Either way the tag must match package.json, the commit must be on main, and the release notes are
+# always the version's section of CHANGELOG.md (anything typed into the release is replaced).
+# A pre-release (the input, or the release's pre-release box) publishes under the npm dist-tag "next".
+# Running it again is safe: npm publish is skipped when the version is already on npm, and an existing
+# release only gets its notes refreshed. The release this workflow creates uses the job's token, which
+# does not start this workflow again.
+# npm auth works two ways. With a trusted publisher on npmjs.com for this repository and the workflow
+# file name release.yml, npm 11.5.1 or newer signs in with the job's OIDC token (id-token: write) and
+# no secret is needed. Without one it falls back to the NPM_TOKEN repository secret. Renaming this file
+# breaks trusted publishing until npmjs.com is updated.
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
-      tag:
-        description: Release tag to publish again, for example v0.2.0
-        required: true
+      prerelease:
+        description: Publish as a pre-release (npm dist-tag next)
+        type: boolean
+        default: false
+  release:
+    types: [published]
 
 concurrency:
   group: release
@@ -37,29 +40,43 @@ jobs:
       contents: write
       id-token: write
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
-      PRERELEASE: ${{ github.event.release.prerelease && 'true' || 'false' }}
+      EVENT: ${{ github.event_name }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      PRERELEASE: ${{ (github.event.release.prerelease || inputs.prerelease) && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ github.event.release.tag_name || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
-      - name: The tag matches package.json and is on main
+      - name: The version, the tag and main agree
         run: |
           VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
           echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
-          if [ "$TAG" != "v${VERSION}" ]; then
-            echo "::error::The release tag is ${TAG} but package.json says ${VERSION}. Tag the release v${VERSION}, or bump package.json first."
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow on main, not ${GITHUB_REF}."
+            exit 1
+          fi
+          if [ "$EVENT" = "release" ] && [ "$RELEASE_TAG" != "$TAG" ]; then
+            echo "::error::The release tag is ${RELEASE_TAG} but package.json says ${VERSION}. Tag the release ${TAG}, or bump package.json first."
             exit 1
           fi
           git fetch origin main
           if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::${TAG} points at a commit that is not on main. Create the release from main."
+            echo "::error::The commit to release is not on main."
             exit 1
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ] && git ls-remote --exit-code --tags origin "refs/tags/${TAG}" > /dev/null; then
+            TAGGED="$(git rev-list -n 1 "${TAG}" 2> /dev/null || true)"
+            if [ -n "$TAGGED" ] && [ "$TAGGED" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::${TAG} already exists on another commit. Bump the version in package.json and CHANGELOG.md for a new release."
+              exit 1
+            fi
           fi
       - name: Validator tests
         run: node tests/run-tests.js
@@ -79,7 +96,9 @@ jobs:
             echo "em-dash found" && exit 1
           fi
       - name: CHANGELOG.md has a section for this version
-        run: node .github/scripts/changelog-section.js --check "$VERSION"
+        run: |
+          node .github/scripts/changelog-section.js --check "$VERSION"
+          node .github/scripts/changelog-section.js "$VERSION" > "$RUNNER_TEMP/release-notes.md"
       - name: npm 11.5.1 or newer for trusted publishing
         run: |
           npm install -g "npm@^11.5.1"
@@ -99,12 +118,20 @@ jobs:
           # npm uses the OIDC trusted publisher when npmjs.com has one for this workflow, else NODE_AUTH_TOKEN.
           npm publish --provenance --access public --tag "$DIST_TAG"
         env:
-          # Empty once the NPM_TOKEN secret is removed; trusted publishing needs no token.
+          # Empty when the NPM_TOKEN secret does not exist; trusted publishing needs no token.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Release notes from CHANGELOG.md
+      - name: GitHub release with notes from CHANGELOG.md
         run: |
-          node .github/scripts/changelog-section.js "$VERSION" > "$RUNNER_TEMP/release-notes.md"
-          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+            echo "::notice::Release ${TAG} exists; its notes were set from CHANGELOG.md."
+            exit 0
+          fi
+          FLAGS=()
+          if [ "$PRERELEASE" = "true" ]; then
+            FLAGS+=(--prerelease)
+          fi
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" "${FLAGS[@]}"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
