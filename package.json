@@ -1,6 +1,6 @@
 {
   "name": "@shibbirweb/architecture-diagram-skill",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Agent Skill that draws architecture and outcome diagrams in the cloud diagram style: dashed containers, coloured icon tiles, dotted labelled arrows and a legend. Installs into Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode.",
   "bin": {
     "architecture-diagram-skill": "bin/architecture-diagram-skill.js"
