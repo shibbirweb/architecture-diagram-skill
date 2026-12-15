@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new layout pattern, a validator check, an interactive mode feature or anything else.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to draw or show, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How it should work. A sketch or a link to a diagram you like is welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

@@ -142,6 +142,10 @@ An install holds `SKILL.md`, `assets/`, `references/`, `scripts/`, `examples/`, 
 
 What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Rules for changing this repository, for people and agents alike, are in [AGENTS.md](AGENTS.md).
 
+## Contributing
+
+Issues, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for how to make and check a change, and [Discussions](https://github.com/shibbirweb/architecture-diagram-skill/discussions) for questions. Report security problems privately as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Credits
 
 Widget mode uses the [Tabler Icons](https://tabler.io/icons) outline webfont (MIT), which the widget host loads. The file mode icons are simple drawings made for this skill in the same outline style.

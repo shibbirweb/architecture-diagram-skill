@@ -1,0 +1,21 @@
+name: New icon
+description: Ask for an icon the skill does not have yet.
+labels: ["icon"]
+body:
+  - type: input
+    id: thing
+    attributes:
+      label: What the icon stands for
+      placeholder: A message broker, a feature flag service, a data warehouse...
+    validations:
+      required: true
+  - type: input
+    id: tabler
+    attributes:
+      label: Matching Tabler outline icon, if you know one
+      description: Search https://tabler.io/icons and give the name, for example ti-building-warehouse.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why none of the current icons fits
+      description: The current list is in references/icons.md.

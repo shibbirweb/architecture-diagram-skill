@@ -1,0 +1,50 @@
+name: Bug report
+description: A diagram looks wrong, the validator misses or wrongly reports a problem, or the installer misbehaves.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please remove anything private (company names, hosts, code) from files you attach.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - A diagram the skill drew (layout, arrows, labels, colours)
+        - Interactive mode (cases, animation, controls)
+        - Validator
+        - Installer
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked for, what you got, and what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The prompt, the command you ran, or the diagram file (attach it or paste the validator output).
+      render: shell
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Output mode
+      options:
+        - Widget mode (inline in the chat)
+        - File mode (saved HTML file)
+        - Not about a diagram
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: Claude Code 2.x, Codex, Cursor...
+  - type: input
+    id: versions
+    attributes:
+      label: Skill version, Node version, operating system
+      placeholder: 0.1.0, Node 22, macOS 15

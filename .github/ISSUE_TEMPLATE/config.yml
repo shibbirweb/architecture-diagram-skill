@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/shibbirweb/architecture-diagram-skill/discussions
+    about: Ask how to use the skill or share an idea in Discussions.
+  - name: Security problem
+    url: https://github.com/shibbirweb/architecture-diagram-skill/security/advisories/new
+    about: Report a vulnerability privately, never in a public issue.
