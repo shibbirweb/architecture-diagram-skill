@@ -8,7 +8,7 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 - Inside a section, `### Features` and `### Fixes` with one `- ` line per change. Leave out a subsection that would be empty.
 - Changes merged before their version is chosen go under `## [Unreleased]` at the top. To release, rename it to the new version and date, and set the same version in `package.json`.
 
-The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release description.
+When a GitHub release is published, the release workflow sets its description to the body of the version's section, without its `##` heading, so release notes are written here and nowhere else.
 
 ## [0.1.0] - 2026-12-14
 

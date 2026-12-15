@@ -70,12 +70,13 @@ node scripts/validate_diagram.js <diagram.html>           # checks any diagram
 
 ## Releasing
 
-A merge into `main` with a new `package.json` version is the release. Never tag by hand and never run `npm publish` by hand.
+Publishing a GitHub release is what publishes to npm. Pushes and merges to `main` publish nothing. Never run `npm publish` by hand.
 
-1. In the pull request, set the new version in `package.json` `version` (semantic versioning) and rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` with the same version (or add that section), with its `### Features` and `### Fixes` lines. CI fails the pull request when the version has no section or the section is empty.
+1. In a pull request, set the new version in `package.json` `version` (semantic versioning) and rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` with the same version (or add that section), with its `### Features` and `### Fixes` lines. CI fails the pull request when the version has no section or the section is empty.
 2. Merge the pull request into `main`.
-3. `.github/workflows/release.yml` runs on the push to `main`. When tag `vX.Y.Z` already exists it stops: nothing to release. Otherwise it runs the tests, the validator, the em-dash check and the changelog check, publishes `@shibbirweb/architecture-diagram-skill` to npm with provenance using the `NPM_TOKEN` repository secret, then creates tag `vX.Y.Z` and its GitHub release with the changelog section as the description.
+3. On GitHub, create a release: a new tag `vX.Y.Z` (the version in `package.json`) on `main`, title `vX.Y.Z`. The description can stay empty: the workflow always sets it to the version's section of `CHANGELOG.md`, so the changelog is the one place release notes are written. Mark it as a pre-release to publish under the npm dist-tag `next` instead of `latest`.
+4. Publishing the release runs `.github/workflows/release.yml`. It stops when the tag does not match `package.json` or is not on `main`; otherwise it runs the tests, the validator, the em-dash check and the changelog check, publishes `@shibbirweb/architecture-diagram-skill` to npm with provenance, and sets the release description to the version's section of `CHANGELOG.md`.
 
 npm sign-in: the first publish uses the `NPM_TOKEN` repository secret. After it, add a trusted publisher for the package on npmjs.com (GitHub Actions, repository `shibbirweb/architecture-diagram-skill`, workflow file `release.yml`); npm then publishes through OIDC and the secret can be removed. The workflow file name must stay `release.yml` for that.
 
-When a release run fails part way, fix the cause and run the workflow again from the Actions tab (`workflow_dispatch` on `main`): it skips npm publish when that version is already on npm and creates the missing tag and release. A `.skill` file (a zip of the installed files) can be attached to the GitHub release by hand for people who install through the Claude desktop app or claude.ai.
+When a release run fails part way, fix the cause and use "Re-run jobs" on the run, or run the workflow from the Actions tab with the tag. It skips npm publish when that version is already on npm. If the fix needs a new commit, publish a new patch version instead of moving the tag. A `.skill` file (a zip of the installed files) can be attached to the GitHub release by hand for people who install through the Claude desktop app or claude.ai.
