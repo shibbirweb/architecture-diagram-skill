@@ -1,10 +1,32 @@
 # architecture-diagram-skill
 
 [![npm version](https://img.shields.io/npm/v/%40shibbirweb%2Farchitecture-diagram-skill?logo=npm&label=npm)](https://www.npmjs.com/package/@shibbirweb/architecture-diagram-skill)
-[![CI workflow status](https://img.shields.io/github/actions/workflow/status/shibbirweb/architecture-diagram-skill/ci.yml?branch=main&logo=githubactions&label=CI)](https://github.com/shibbirweb/architecture-diagram-skill/actions/workflows/ci.yml)
+[![npm downloads per month](https://img.shields.io/npm/dm/%40shibbirweb%2Farchitecture-diagram-skill?logo=npm)](https://www.npmjs.com/package/@shibbirweb/architecture-diagram-skill)
+[![npm downloads in the last 18 months](https://img.shields.io/npm/d18m/%40shibbirweb%2Farchitecture-diagram-skill?logo=npm&label=downloads%20(18%20months))](https://npm-stat.com/charts.html?package=%40shibbirweb%2Farchitecture-diagram-skill)
+[![npm unpacked size](https://img.shields.io/npm/unpacked-size/%40shibbirweb%2Farchitecture-diagram-skill)](https://packagephobia.com/result?p=%40shibbirweb%2Farchitecture-diagram-skill)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/package.json)
+[![Published to npm with provenance](https://img.shields.io/badge/npm-provenance-blue?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
+[![Node.js version required](https://img.shields.io/node/v/%40shibbirweb%2Farchitecture-diagram-skill?logo=nodedotjs)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/package.json)
+
+[![CI workflow status](https://img.shields.io/github/actions/workflow/status/shibbirweb/architecture-diagram-skill/ci.yml?branch=main&logo=githubactions&label=CI)](https://github.com/shibbirweb/architecture-diagram-skill/actions/workflows/ci.yml)
+[![Release workflow status](https://img.shields.io/github/actions/workflow/status/shibbirweb/architecture-diagram-skill/release.yml?branch=main&logo=githubactions&label=release)](https://github.com/shibbirweb/architecture-diagram-skill/actions/workflows/release.yml)
+[![Latest GitHub release](https://img.shields.io/github/v/release/shibbirweb/architecture-diagram-skill?logo=github)](https://github.com/shibbirweb/architecture-diagram-skill/releases/latest)
 [![License](https://img.shields.io/github/license/shibbirweb/architecture-diagram-skill)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/shibbirweb/architecture-diagram-skill/main)](https://github.com/shibbirweb/architecture-diagram-skill/commits/main)
+[![GitHub stars](https://img.shields.io/github/stars/shibbirweb/architecture-diagram-skill?logo=github)](https://github.com/shibbirweb/architecture-diagram-skill/stargazers)
+[![Open issues](https://img.shields.io/github/issues/shibbirweb/architecture-diagram-skill)](https://github.com/shibbirweb/architecture-diagram-skill/issues)
+[![GitHub Discussions](https://img.shields.io/github/discussions/shibbirweb/architecture-diagram-skill?logo=github)](https://github.com/shibbirweb/architecture-diagram-skill/discussions)
+[![Pull requests welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/CONTRIBUTING.md)
+
 [![Agent Skills format](https://img.shields.io/badge/Agent%20Skills-format-blueviolet)](https://agentskills.io/)
+[![Works with Claude Code](https://img.shields.io/badge/Claude%20Code-supported-blue)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with Codex](https://img.shields.io/badge/Codex-supported-blue)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with Cursor](https://img.shields.io/badge/Cursor-supported-blue)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-supported-blue)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with Gemini CLI](https://img.shields.io/badge/Gemini%20CLI-supported-blue)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Works with OpenCode](https://img.shields.io/badge/OpenCode-supported-blue)](https://github.com/shibbirweb/architecture-diagram-skill/blob/main/INSTALL.md#2-pick-the-folder)
+[![Output: widget or HTML file](https://img.shields.io/badge/output-widget%20or%20HTML%20file-1D9E75)](https://github.com/shibbirweb/architecture-diagram-skill#two-output-modes)
+[![Interactive mode](https://img.shields.io/badge/interactive-cases%20that%20animate-7F77DD)](https://github.com/shibbirweb/architecture-diagram-skill#interactive-mode)
 
 An Agent Skill for any AI coding agent (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and others) that draws architecture and outcome diagrams in the style cloud providers use: dashed containers for systems, repos, regions or layers, small coloured icon tiles with short labels, dotted arrows with short labels routed with L-shaped bends, and a legend that says what each colour means.
 
