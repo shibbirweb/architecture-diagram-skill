@@ -10,6 +10,13 @@ Format, checked by `.github/scripts/changelog-section.js --check`:
 
 The release workflow uses the body of the version's section, without its `##` heading, as the GitHub release notes, so release notes are written here and nowhere else.
 
+## [0.1.2] - 2026-12-15
+
+### Fixes
+
+- `README.md`: npm, GitHub and agent badges, so the npm package page shows the same README as GitHub.
+- The release workflow runs on `actions/checkout` and `actions/setup-node` v7.
+
 ## [0.1.1] - 2026-12-15
 
 ### Fixes
